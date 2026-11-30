@@ -250,6 +250,7 @@ Front-desk check-in and active-stay queries.
 | `GET` | `/api/CheckIn/GetActiveCheckInList` | propertyCode (query) |
 | `GET` | `/api/CheckIn/GetCheckInDetails` | propertyCode (query), checkInNo (query) |
 | `POST` | `/api/CheckIn/ExtendStay` | ExtendStayRequest |
+| `POST` | `/api/CheckIn/AmendStayDeparture` | AmendStayDepartureRequest |
 | `POST` | `/api/CheckIn/MoveStayRoom` | MoveStayRoomRequest |
 | `GET` | `/api/CheckIn/GetRoomMoveHistory` | propertyCode and checkInNo (query, required) |
 | `POST` | `/api/CheckIn/SetComplimentaryStay` | SetComplimentaryStayRequest |
@@ -262,6 +263,10 @@ Form C rows may omit `arrivalDetails.hotelArrivalTime` when the time is unavaila
 Stay extensions require [007-HMS-StayExtensions.sql](../DataBase/007-HMS-StayExtensions.sql). Send `propertyCode`, `checkInNo`, the current `expectedDepartureDate`, and the requested `newDepartureDate` in `YYYY-MM-DD` format. Each request can add 1–365 nights. The API extends all occupied rooms on the stay together when they share a departure date. It checks capacity on each added night against unconverted reservations and other stays.
 
 HTTP 200 returns `data.checkInNo`, `data.departureDate`, and `data.roomCount`. Retrying an already-applied date returns HTTP 200. An inactive or missing stay returns HTTP 404. Stale dates, mismatched inventory, or insufficient capacity return HTTP 409. Refresh the stay details and room availability before retrying after a conflict.
+
+Use `AmendStayDeparture` to shorten a stay or correct its planned departure time. The caller needs the `AMEND_STAY` operation permission. Read `departureDate` and `departureTime` from `GetCheckInDetails` first. Send `propertyCode`, `checkInNo`, `expectedDepartureDate`, `expectedDepartureTime`, `newDepartureDate`, and `newDepartureTime`. Use `YYYY-MM-DD` and `HH:mm:ss`. Send `expectedDepartureTime: null` when the saved time is blank. The new date can be today or a future date on or before the current departure. Use `ExtendStay` to add nights.
+
+HTTP 200 returns the applied `checkInNo`, `departureDate`, `departureTime`, and `roomCount`. The update applies to all occupied rooms on the stay and updates the held inventory and registration. HTTP 403 means the grant is missing. HTTP 404 means the stay is missing or inactive. HTTP 409 means the prior departure no longer matches, the new time precedes arrival, or inventory is inconsistent. An identical retry returns the current result.
 
 Room moves require [008-HMS-RoomMoves.sql](../DataBase/008-HMS-RoomMoves.sql). Send `propertyCode`, `checkInNo`, `sourceRoomDetailId`, `destinationRoomDetailId`, a UUID `requestId`, and an optional `reason`. Use the housekeeping grid to look up room IDs. The destination must be a vacant primary room of the same type, and the source must still belong to the specified stay.
 
@@ -337,6 +342,7 @@ Existing licensing endpoints.
 | `POST` | `/api/Billing/GetRoomChargeEstimate` | RoomChargeEstimateRequest |
 | `POST` | `/api/Billing/GetStayFolioPreview` | RoomChargeEstimateRequest |
 | `POST` | `/api/Billing/GetBillPreview` | BillPreviewRequest |
+| `POST` | `/api/Billing/GetCheckoutPreview` | CheckoutPreviewRequest |
 | `POST` | `/api/Billing/GetNoonCheckoutPreview` | NoonCheckoutPreviewRequest |
 
 Send `propertyCode`, `checkInNo`, and `isForeignOrInterstateClient` in the JSON body. The JWT supplies the branch. HTTP 200 returns room-by-date lines and tariff, tax, and estimated totals in `data`. HTTP 404 indicates that the stay has no active rooms in the requested property and branch.
@@ -345,7 +351,9 @@ Use this endpoint for an indicative room tariff and tax display. It uses the rec
 
 Each room line includes `isComplimentary`. Complimentary nights have zero `tariff`, `tax`, and `total` in both previews. The original tariff remains available for subsequent paid nights. Posted charges and payment information retain their existing treatment. Until the complimentary-stay migration is applied, estimates use saved tariffs and return `isComplimentary: false`.
 
-The folio preview takes the same body and requires [004-HMS-FolioCharges.sql](../DataBase/004-HMS-FolioCharges.sql), [005-HMS-AdvanceAllocation.sql](../DataBase/005-HMS-AdvanceAllocation.sql), and [006-HMS-AdvanceRefunds.sql](../DataBase/006-HMS-AdvanceRefunds.sql). It returns the `roomEstimate`, posted `housekeepingCharges`, `housekeepingSubtotal`, and `estimatedTotalBeforeHousekeepingTax` in `data`. Room tax is already included in that estimate.
+The folio preview takes the same body and requires [004-HMS-FolioCharges.sql](../DataBase/004-HMS-FolioCharges.sql), [005-HMS-AdvanceAllocation.sql](../DataBase/005-HMS-AdvanceAllocation.sql), and [006-HMS-AdvanceRefunds.sql](../DataBase/006-HMS-AdvanceRefunds.sql). It returns the `roomEstimate`, posted `housekeepingCharges`, `housekeepingSubtotal`, and `estimatedTotalBeforeHousekeepingTax` in `data`. That estimate includes room tax and the full amount of any charges posted at check-in.
+
+`checkInCharges` lists one row per charge linked to the active stay, including `chargeId`, `category`, `description`, `quantity`, `rate`, `subtotal`, `taxAmount`, `total`, and `postedAt`. Show `checkInChargeSubtotal`, `checkInChargeTaxTotal`, and `checkInChargeTotal` as the corresponding sums. Each row uses its saved net amount and tax. When an older row has no saved net amount, the preview uses its subtotal plus tax. If its subtotal is also missing, it uses quantity multiplied by rate when available. Reservation-only charges enter the stay folio when explicitly linked during check-in. Each check-in charge is added once across all rooms and nights.
 
 `housekeepingTaxes` lists one result per posted charge, keyed by `chargeId`. The server uses the recorded tax code, charge subtotal, posting date, and the request's interstate flag to select active tax descriptions. Each calculated row includes `taxTotal` and rate components. A row with no applicable configuration has status `missingRule`. An absent rate, negative rate, or overlapping component rule has status `invalidRule`. When any row has unresolved tax, `housekeepingTaxTotal` and `estimatedTotalIncludingHousekeepingTax` are both null. These are preview figures based on the available tax configuration. Final checkout totals are pending.
 
@@ -366,15 +374,15 @@ HTTP 200 returns the following fields in `data`.
 | Field | Use |
 | --- | --- |
 | `checkInNo`, `folio` | Use `folio.roomEstimate.lines` to show room nights with their saved monetary `discountAmount` and calculated tax. `folio.roomEstimate.discountTotal` sums the room discounts. Complimentary nights have zero tariff, room tax, and discount. |
-| `grandTotal`, `advanceCredit` | The grand total includes posted housekeeping charges and their tax. Advance credit is the net amount linked to this stay, including applicable transfers and refunds. Unassigned reservation receipts are shown in the folio for reference. |
+| `grandTotal`, `advanceCredit` | The grand total includes linked check-in charges, posted housekeeping charges, and applicable tax. Advance credit is the net amount linked to this stay, including applicable transfers and refunds. Unassigned reservation receipts are shown in the folio for reference. |
 | `netBalance`, `roundedNetBalance`, `roundingAdjustment` | The net balance subtracts the credit and rounds to two decimals. The rounded balance uses nearest rupee with midpoint-to-even rounding. The adjustment equals rounded balance minus net balance. |
 | `amountDue`, `overpayment`, `amountInWords` | Use the rounded amount due or overpayment and display the signed rounded balance in rupees as words. |
 
 Missing inputs return HTTP 400, a missing active stay returns HTTP 404, and a saved nightly discount outside the tariff returns HTTP 409. When housekeeping tax is unresolved, the folio shows the affected lines and the grand total and balance fields are null. `GetBillPreview` uses scheduled nights and saved room discounts.
 
-#### Noon checkout preview
+#### Checkout date and time previews
 
-Use `GetNoonCheckoutPreview` for a property that follows the legacy noon policy. Supply the proposed checkout in hotel-local time. The branch comes from the JWT.
+Use `GetCheckoutPreview` for the standard arrival-time policy and `GetNoonCheckoutPreview` for the noon policy. The frontend selects the route for the property's policy and sends the proposed checkout date and time in hotel-local time. The branch comes from the JWT.
 
 ```json
 {
@@ -386,11 +394,52 @@ Use `GetNoonCheckoutPreview` for a property that follows the legacy noon policy.
 }
 ```
 
-The route returns the same `BillPreviewDto` as `GetBillPreview`. The server uses each active room's saved arrival date and time and the stay's saved grace period. The legacy cutoff uses the checkout hour and treats a saved grace period under one hour as zero. With one hour of grace, 12:59:59 on the checkout date is before the cutoff and 13:00:00 is at the cutoff. With the same grace, a room checked in before noon that day incurs two room nights at the cutoff. For a checkout on a later date, a room checked in before noon adds one billable night to the date difference before the cutoff and two at or after it. A room checked in at or after noon adds zero before the cutoff and one at or after it.
+Both routes return the same `BillPreviewDto` as `GetBillPreview`. The server uses each active room's saved arrival date and time and the stay's saved grace period.
+
+- **Standard policy.** Same-day checkout bills one night. On a later day, the server bills the calendar date difference and adds one night when the difference between the checkout and arrival clock times, rounded to a whole minute, exceeds the saved grace period. An arrival at 14:00 with one hour of grace bills one night at 15:00 the following day and two at 15:01. The legacy calculation also preserves a next-day exception for a departure during the midnight hour with certain fractional grace settings.
+- **Noon policy.** The cutoff uses the checkout hour and treats a saved grace period under one hour as zero. With one hour of grace, 12:59:59 on the checkout date is before the cutoff and 13:00:00 is at the cutoff. A room checked in before noon that day incurs two room nights at the cutoff. For a checkout on a later date, a room checked in before noon adds one billable night to the date difference before the cutoff and two at or after it. A room checked in at or after noon adds zero before the cutoff and one at or after it.
 
 HTTP 400 covers missing or malformed inputs, checkout before any active room's arrival, and previews over 366 billed nights per room. HTTP 404 means the stay has no active rooms in the requested property and branch. HTTP 409 covers missing saved arrival time, missing or negative saved grace, or an invalid saved room discount.
 
-This request calculates a preview using the folio's currently posted charges and advances. Package rates, extra bed and pax charges, standard checkout-time pricing, and final checkout posting are pending.
+These requests calculate a preview using the folio's currently posted charges and advances. Package rates, extra bed and pax charges, and final checkout posting are pending.
+
+### CheckOut
+
+| Method | Route | Request model or parameters |
+| --- | --- | --- |
+| `POST` | `/api/CheckOut/PostCheckout` | PostCheckoutRequest |
+| `GET` | `/api/CheckOut/GetPostedCheckout` | propertyCode and checkInNo (query, required) |
+| `GET` | `/api/CheckOut/GetPostedCheckoutHistory` | propertyCode, fromDate, toDate (query, required), pageSize, beforeCheckoutId (query, optional) |
+| `GET` | `/api/CheckOut/DownloadPostedBillPdf` | propertyCode and checkInNo (query, required) |
+| `GET` | `/api/CheckOut/DownloadPostedBillExcel` | propertyCode and checkInNo (query, required) |
+
+Requires the [checkout SQL upgrade](../DataBase/011-HMS-Checkout.sql) and the active user's Guest Check-Out (`GUEST_CHECKOUT`) operation permission. A user-specific permission takes precedence over a role grant. The JWT supplies the branch, user, and role.
+
+Before posting, use the billing preview route that matches the hotel's policy. Send the same property, stay, tax selection, and hotel-local checkout date and time. Use whole seconds and a fresh UUID for `requestId`. Send `useNoonPolicy: true` for the noon calculation. For a positive balance, send the amount actually received, the active `paymentMainModeId` for Cash, Card, UPI, Online, or Cheque, and an optional active `paymentSubModeId` belonging to that main mode. For a zero balance, send `amountReceived: 0` and omit both payment IDs.
+
+```json
+{
+  "propertyCode": "ABCH1",
+  "checkInNo": "CI-000123",
+  "checkoutDate": "2026-11-30",
+  "checkoutTime": "11:00:00",
+  "isForeignOrInterstateClient": false,
+  "useNoonPolicy": false,
+  "requestId": "fa591c46-4392-4351-8839-a15397308996",
+  "amountReceived": 1850,
+  "paymentMainModeId": 1
+}
+```
+
+The API recalculates the bill within the checkout transaction and compares its rounded amount due to `amountReceived`. It records the payment and bill snapshot, releases the stay's inventory, and marks all assigned rooms dirty. It accepts direct-pay EP stays with tax-exclusive room tariffs and a single payment or zero balance. Resolve any unassigned reservation advance or overpayment first. Package, tax-inclusive and company tariffs, split settlement, and fiscal invoicing are pending.
+
+HTTP 201 returns `checkoutId`, `checkInNo`, `requestId`, `checkoutAt` (hotel-local), `useNoonPolicy`, `roomCount`, `amountReceived`, payment mode IDs and labels, the saved `bill`, `postedAtUtc`, and `userCode` in `data`. Repeating the original body and UUID returns HTTP 200 with the same saved checkout. A different payload with the same UUID or a different UUID for the same posted stay returns HTTP 409. Other conflicts include mismatched amounts, unsupported rates, unresolved tax or advances, and inconsistent inventory. HTTP 400 covers invalid input, future checkout times, and invalid payment modes. HTTP 403 indicates missing permission. HTTP 404 indicates a missing active stay on POST or a missing posted record on GET. Use the GET route after checkout to retrieve the saved bill by check-in number.
+
+For history, send `fromDate` and `toDate` as `YYYY-MM-DD` with an inclusive range of up to 366 hotel-local checkout dates. `pageSize` defaults to 50 and accepts 1–100. HTTP 200 returns `data.items` in descending checkout ID order and `data.nextBeforeCheckoutId`. For the next page, send that ID as `beforeCheckoutId` with the same dates and property. A null cursor ends pagination. An empty result has `items: []`. Each row contains `checkoutId`, `checkInNo`, `checkoutAt`, `roomCount`, `grandTotal`, `advanceCredit`, `amountReceived`, and the saved payment mode and submode labels.
+
+For the downloadable statement, send the check-in number and property with a bearer token. HTTP 200 returns `application/pdf` with attachment filename `checkout-{checkoutId}.pdf`. Fetch it as a blob or byte stream. It shows the saved settlement, room lines, linked charges, and advances. The draft previews remain available through the Billing module. Fiscal invoicing is pending. Both routes require the Guest Check-Out permission and return HTTP 403 when the grant is missing. The PDF route returns HTTP 404 when the posted bill does not exist in the requested property and branch.
+
+`DownloadPostedBillExcel` uses the same query and permission. The attachment is `checkout-{checkoutId}.xlsx` with media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. It includes settlement and room charges, plus sheets for check-in and housekeeping charges when present.
 
 ### Dashboard
 
@@ -398,11 +447,14 @@ This request calculates a preview using the folio's currently posted charges and
 | --- | --- | --- |
 | `GET` | `/api/Dashboard/GetRoomStatusDashboard` | propertyCode (query, required, up to 5 characters) |
 | `GET` | `/api/Dashboard/GetAdvanceCollectionsSummary` | propertyCode, fromDate, and toDate (query, required) |
+| `GET` | `/api/Dashboard/GetPostedSalesSummary` | propertyCode, fromDate, and toDate (query, required) |
 | `GET` | `/api/Dashboard/GetScheduledRoomMovements` | propertyCode and businessDate (query, required) |
 
 Send a bearer token. The server uses its branch claim and the requested property to count active primary room records. HTTP 200 returns `totalRooms`, `occupiedRooms`, `vacantRooms`, `occupancyPercent`, and `statusCounts` in `data`. Each status row contains `statusCode` and `roomCount`. The backend counts `O` and `F` as occupied and `V` as vacant. Occupancy is occupied rooms divided by all active primary rooms, expressed as a percentage. An empty inventory returns zero totals and an empty `statusCounts` array.
 
 For scheduled movements, send `businessDate` as `YYYY-MM-DD`. HTTP 200 returns `businessDate`, `arrivals`, and `departures` in `data`. Arrival rows contain `reservationNo`, `roomCode`, and `roomCount` for confirmed, unconverted inventory. Departure rows contain `checkInNo` and `roomNo` for occupied rooms due out on the selected date. Lists are empty when no rows qualify. A missing date returns HTTP 400.
+
+Posted sales requires upgrade 011 and the Guest Check-Out permission. Send inclusive `YYYY-MM-DD` dates for up to 366 hotel-local checkout days. HTTP 200 returns `totals` and `days`, including dates with zero sales. Each day has `checkoutDate` and `amounts` with the same fields as `totals`. `roomRevenue` is room tariff after discount and before room tax. `roomTax` is saved room tax, and `otherCharges` includes tax on non-room charges. `grossBilled` is the sum before advance credit and rounding. `amountReceived` is the payment recorded at checkout. The response also provides `checkoutCount`, `advanceCredit`, and `roundingAdjustment`. This report groups saved checkouts by their checkout date. Night audit revenue and advance collections use separate workflows.
 
 ### Reports
 
@@ -423,7 +475,8 @@ These routes require a bearer token. Use the report list to get each report's `r
 - House status returns `data.rooms` with `floorCode`, `roomNo`, `roomCode`, and `statusCode` per active primary room.
 - Current occupancy returns the same fields and occupancy calculation as `GetRoomStatusDashboard`. It reflects current room status.
 - Occupancy forecast uses report ID `occupancy-forecast`. Send inclusive `YYYY-MM-DD` dates starting today in Indian Standard Time, for up to 366 days. Each row contains `businessDate`, `roomCode`, `totalRooms`, `outOfServiceRooms`, `sellableRooms`, `occupiedRooms`, `reservedRooms`, `availableRooms`, `overbookedRooms`, and `projectedOccupancyPercent`. Active primary room inventory supplies capacity. Rooms currently blocked or under maintenance are out of service for the forecast. Demand includes active stays and confirmed unconverted reservations. The departure date releases capacity, with one day counted for a same-day booking or stay. Projected occupancy uses sellable rooms as the denominator and is null when sellable capacity is zero.
-- Advance collections uses report ID `advance-collections` and the dashboard JSON route `GetAdvanceCollectionsSummary`. Send inclusive `YYYY-MM-DD` dates for up to 366 days. The result contains `receiptCount`, `grossAdvanceCollected`, `refundCount`, `advanceRefunded`, and `netAdvanceCollected` for the range and for each date in `days`. Receipts use their recorded transaction date, and refunds use their posting date. Net collections can be negative on refund-only days. Advance transfers preserve the original receipt and leave collections unchanged. The report uses the [advance refund schema](../DataBase/006-HMS-AdvanceRefunds.sql). Posted room revenue and settlement reporting remain pending.
+- Advance collections uses report ID `advance-collections` and the dashboard JSON route `GetAdvanceCollectionsSummary`. Send inclusive `YYYY-MM-DD` dates for up to 366 days. The result contains `receiptCount`, `grossAdvanceCollected`, `refundCount`, `advanceRefunded`, and `netAdvanceCollected` for the range and for each date in `days`. Receipts use their recorded transaction date, and refunds use their posting date. Net collections can be negative on refund-only days. Advance transfers preserve the original receipt and leave collections unchanged. The report uses the [advance refund schema](../DataBase/006-HMS-AdvanceRefunds.sql).
+- Posted daily sales uses report ID `posted-daily-sales` with the same dates and permission as the dashboard JSON route `GetPostedSalesSummary`. The Excel workbook and PDF contain range totals and daily figures from the same saved checkout data.
 - Scheduled arrivals and departures takes a `YYYY-MM-DD` business date and returns the same `businessDate`, `arrivals`, and `departures` payload as `GetScheduledRoomMovements`.
 - Guests in house returns one row per active occupied room stay in `data`, with `checkInNo`, `roomNo`, `guestCode`, `guestName`, `arrivalDate`, and `departureDate`. Older stays can have no matching guest name.
 - The reservation report returns one row per reservation detail in `data`, with `reservationNo`, `guestCode`, `roomCode`, `arrivalDate`, `departureDate`, `roomCount`, and `isCancelled`. Both `YYYY-MM-DD` dates are inclusive and filter on arrival. A reversed range returns HTTP 400.
