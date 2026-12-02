@@ -13,6 +13,17 @@ This reference covers routes exposed by the local FrontOfficeApplication build. 
 
 Many controller actions return a JSON envelope shaped like `{"success":true,"message":"Success","data":{}}`. The shape of `data` varies by action. The current Swagger output describes requests more fully than responses because many controller actions return `IActionResult`. Confirm untyped response payloads against a test instance before binding UI fields. Use the action-specific content type for file operations.
 
+### Input validation and property access
+
+- Use the endpoint's required fields and limits from OpenAPI. HTTP 400 can include an `errors` map from model validation, an API `message`, or a plain message from a legacy action.
+- Property-scoped Master, User Access, Reservation, Billing, Advances, Tax Calculation, File Storage, GST, and operational query actions require active membership in the requested property and JWT branch. HTTP 403 indicates missing membership or a mismatched branch. Specific operations can also require an operation-right grant.
+- Send one property and its authenticated branch per Master write. Room and company tariff lists must contain objects for the same property. Master writes use the authenticated user for auditing. Supply positive saved IDs for deletes, and provide saved room identity and previous room, type, and floor codes for room updates.
+- `GetNextMasterCode` accepts a supported master table and its code column, such as `Tbl_Guest_Master` and `GuestCode`. The prefix is matched literally.
+- Use ordered dates and times for same-day reservations and stays. A check-in booking row represents one physical room. Guest counts and rates must be nonnegative. A positive embedded advance requires a payment mode ID and name. Paid and balance amounts use at most two decimals.
+- Send a calculation date, nonnegative tariff and extra charges, and a matching property and branch to `CalculateDynamicTaxes`. A percentage discount accepts values from 0 to 100.
+- File lookup and deletion require a non-empty UUID. A valid UUID for an absent file returns HTTP 404. Upload uses a multipart form with an attachment, reference code, reference type, table code, property, and branch. A GSTIN uses 15 alphanumeric characters. State lookups use a two-letter country code.
+- `SaveProductLicenceKey` requires the branch, numeric product key, serial key, and an ordered licence period. A serial key may contain hyphens.
+
 ## Front-desk calls
 
 - Search for a guest with `GetGuestSearchList`, then check room inventory with `GetRoomAvailability` or `GetChartAvailability`. Use the reservation lookup and pricing endpoints to populate booking forms.
@@ -76,7 +87,20 @@ The room detail and company tariff create and update routes take top-level JSON 
 
 Send each `paxRates` value in room-type and company-tariff requests as a nested array of `PlanRateDto` objects. The backend serializes the list for the database and returns it as an array when reading the master record.
 
-For a room-detail update, send `roomDetailId` and the existing `oldRoomNo`, `oldRoomCode`, and `oldFloorCode` along with the requested values. For payment modes, `SaveMainandSubPaymentMode` creates a main mode or appends a submode to an existing main mode. There is no edit route for an existing mode. The submode list groups its `subModes` by `mainModeId`.
+For a room-detail update, send `roomDetailId` and the existing `oldRoomNo`, `oldRoomCode`, and `oldFloorCode` along with the requested values. The submode list groups its `subModes` by `mainModeId`.
+
+#### Master field validation
+
+| Master | Required fields and rules |
+| --- | --- |
+| Named masters | Send the business code and name on creation. ID-based updates require the positive saved ID and the name being saved. Floor and room-type updates use their existing codes. |
+| Rooms and company tariffs | Use a saved floor and room type for a room, or a saved company and room type for a company tariff. Rates and guest counts must be nonnegative. Within a rate plan, use distinct positive `paxNo` values. Duplicate room or tariff rows are rejected. All rows in one room or tariff request commit together. |
+| Occupied rooms | Use the stay operations to change an active assignment. Room Master rejects updates that would remove or move the assigned stay. |
+| Tax descriptions | Send a percentage from 0 to 100, ordered dates, and nonnegative amount limits. `toAmount: 0` leaves the upper amount open. |
+| Payment modes | Send a name to create a main mode. Omit the submode to create only the main record. To add a submode to an existing mode, set `isExistingMainMode: true` and send `mainModeId` and `subModeType`. The ID must belong to the same property and branch. Duplicate main names and duplicate submode names within a main mode are rejected. |
+| Form C and financial periods | Standalone Form C requires a guest code, passport and visa numbers, ordered issue and expiry dates, and an arrival date. Send a Form C code on creation and an existing ID on update. Financial Master writes require ordered period dates and a positive financial code. |
+
+Invalid input returns HTTP 400. The model-validation `errors` map identifies individual fields. A business-rule response can contain a `message` or a plain string. See each request schema in [OpenAPI](hms-openapi.json) for field lengths and numeric limits.
 
 | Method | Route | Request model or parameters |
 | --- | --- | --- |
@@ -242,11 +266,12 @@ To cancel, send the reservation number as `moduleCode`, along with `guestCode`, 
 
 ### CheckIn
 
-Front-desk check-in and active-stay queries.
+Front-desk check-in and active-stay queries. The [check-in scenarios](hms-check-in-scenarios.md) contain complete single and group request examples and BR001 verification results.
 
 | Method | Route | Request model or parameters |
 | --- | --- | --- |
 | `POST` | `/api/CheckIn/CreateCheckInDetail` | CheckInRequestModel |
+| `POST` | `/api/CheckIn/CreateGroupCheckIn` | GroupCheckInRequest |
 | `GET` | `/api/CheckIn/GetActiveCheckInList` | propertyCode (query) |
 | `GET` | `/api/CheckIn/GetCheckInDetails` | propertyCode (query), checkInNo (query) |
 | `POST` | `/api/CheckIn/ExtendStay` | ExtendStayRequest |
@@ -257,6 +282,50 @@ Front-desk check-in and active-stay queries.
 | `GET` | `/api/CheckIn/GetComplimentaryStayHistory` | propertyCode and checkInNo (query, required) |
 
 Walk-ins and group walk-ins require both a vacant room assignment and capacity for the room type on each stay night. Confirmed reservations count against that capacity even when a physical room is still marked vacant. If any room fails either check, HTTP 400 returns the error and the entire check-in rolls back.
+
+For a group walk-in, send `checkInType: "Group"` and include one `bookingDetail` object per assigned room in the same request. For a group reservation conversion, send `checkInType: "Reservation"` and `reservationNo`. Convert all still-reserved rooms of each selected room type in one request. Other room types on the same reservation can be checked in separately.
+
+`CreateCheckInDetail` accepts one stay document. Separate calls with the same `groupCode` commit independently. A top-level array returns HTTP 400 on that route.
+
+#### Multiple separate stays in one group request
+
+Apply [014-HMS-GroupCheckIn.sql](../DataBase/014-HMS-GroupCheckIn.sql) before calling `CreateGroupCheckIn`. Send one object with `propertyCode`, `branchCode`, a client-generated UUID in `requestId`, and 2–20 `stays`. Each stay uses the regular check-in guest, date, time, and booking fields. Omit check-in and GRC numbers so the server can generate a separate pair for each stay. Provide `groupCode` once on the wrapper if the group already has one. The server generates a shared code when the field is omitted.
+
+```json
+{
+  "propertyCode": "ABCH1",
+  "branchCode": "BR001",
+  "requestId": "18797f65-f25f-4149-b5a8-0663ee0882fc",
+  "stays": [
+    {
+      "checkInDate": "2026-12-01",
+      "checkInTime": "12:30:00",
+      "checkOutDate": "2026-12-02",
+      "checkOutTime": "11:00:00",
+      "noofDays": 1,
+      "guestDetails": [{ "guestName": "QA Group Guest One", "guestNation": "INDIA", "isPrimaryGuest": true }],
+      "bookingDetail": [{ "roomNo": "HMS-SAMPLE-RM-02", "roomCode": "HMS-SAMPLE-RT-02", "roomType": "Superior Twin", "noofRoom": 1, "noofAdult": 1, "planCode": "EP", "traiff": 0 }]
+    },
+    {
+      "checkInDate": "2026-12-01",
+      "checkInTime": "12:30:00",
+      "checkOutDate": "2026-12-02",
+      "checkOutTime": "11:00:00",
+      "noofDays": 1,
+      "guestDetails": [{ "guestName": "QA Group Guest Two", "guestNation": "INDIA", "isPrimaryGuest": true }],
+      "bookingDetail": [{ "roomNo": "HMS-SAMPLE-RM-03", "roomCode": "HMS-SAMPLE-RT-03", "roomType": "Deluxe King", "noofRoom": 1, "noofAdult": 1, "planCode": "EP", "traiff": 0 }]
+    }
+  ]
+}
+```
+
+Use this route for new walk-in stays with at most 50 rooms across the group. Each room number may appear once in the entire request. Use the existing reservation conversion workflow for reserved rooms. All stays, guest writes and room assignments commit together. HTTP 201 returns `data.requestId`, `data.groupCode`, and `data.stays` in request order, with `checkInNo`, `grcNo`, and `roomNumbers` for each stay. Use those check-in numbers for stay details and checkout.
+
+On a timeout, repeat the same body and UUID. HTTP 200 returns the saved result. Reusing a committed UUID with changed valid inputs returns HTTP 409. HTTP 400 covers invalid input and unavailable rooms and leaves the group unposted. Stay-level errors prefix `message` with the one-based stay position. HTTP 401 covers missing authentication and HTTP 403 covers a branch mismatch or a caller without active membership in the property.
+
+Keep `bookingDetail` and `guestDetails` free of `null` items. When both times are supplied for a same-day stay, `checkOutTime` must be at or after `checkInTime`. Invalid values return HTTP 400.
+
+Both active-stay reads require an active user for the requested property and the JWT branch. HTTP 403 means the user lacks that membership. Group details return one row per occupied room under the same check-in number. Details return HTTP 404 when the authorized property and branch have no active rooms for that check-in number.
 
 Form C rows may omit `arrivalDetails.hotelArrivalTime` when the time is unavailable. To save check-in charges or special instructions, set `isCheckInExtraCharged` or `isSpecialInstruction` and include the corresponding `checkInChargeDetail` or `instructionDetail` array. The server uses the created check-in number to link those rows to the stay.
 
@@ -401,7 +470,7 @@ Both routes return the same `BillPreviewDto` as `GetBillPreview`. The server use
 
 HTTP 400 covers missing or malformed inputs, checkout before any active room's arrival, and previews over 366 billed nights per room. HTTP 404 means the stay has no active rooms in the requested property and branch. HTTP 409 covers missing saved arrival time, missing or negative saved grace, or an invalid saved room discount.
 
-These requests calculate a preview using the folio's currently posted charges and advances. Package rates, extra bed and pax charges, and final checkout posting are pending.
+These requests calculate a preview using the folio's currently posted charges and advances. The CheckOut module posts supported direct-pay EP stays. Package rates and extra bed and pax charges are pending.
 
 ### CheckOut
 
@@ -413,7 +482,7 @@ These requests calculate a preview using the folio's currently posted charges an
 | `GET` | `/api/CheckOut/DownloadPostedBillPdf` | propertyCode and checkInNo (query, required) |
 | `GET` | `/api/CheckOut/DownloadPostedBillExcel` | propertyCode and checkInNo (query, required) |
 
-Requires the [checkout SQL upgrade](../DataBase/011-HMS-Checkout.sql) and the active user's Guest Check-Out (`GUEST_CHECKOUT`) operation permission. A user-specific permission takes precedence over a role grant. The JWT supplies the branch, user, and role.
+Requires [checkout upgrade 011](../DataBase/011-HMS-Checkout.sql), [checkout payments upgrade 015](../DataBase/015-HMS-CheckoutPayments.sql), and the active user's Guest Check-Out (`GUEST_CHECKOUT`) operation permission. A user-specific permission takes precedence over a role grant. The JWT supplies the branch, user, and role.
 
 Before posting, use the billing preview route that matches the hotel's policy. Send the same property, stay, tax selection, and hotel-local checkout date and time. Use whole seconds and a fresh UUID for `requestId`. Send `useNoonPolicy: true` for the noon calculation. For a positive balance, send the amount actually received, the active `paymentMainModeId` for Cash, Card, UPI, Online, or Cheque, and an optional active `paymentSubModeId` belonging to that main mode. For a zero balance, send `amountReceived: 0` and omit both payment IDs.
 
@@ -431,15 +500,72 @@ Before posting, use the billing preview route that matches the hotel's policy. S
 }
 ```
 
-The API recalculates the bill within the checkout transaction and compares its rounded amount due to `amountReceived`. It records the payment and bill snapshot, releases the stay's inventory, and marks all assigned rooms dirty. It accepts direct-pay EP stays with tax-exclusive room tariffs and a single payment or zero balance. Resolve any unassigned reservation advance or overpayment first. Package, tax-inclusive and company tariffs, split settlement, and fiscal invoicing are pending.
+The API recalculates the bill within the checkout transaction and compares its rounded amount due to `amountReceived`. It records the payments and bill snapshot, releases the stay's inventory, and marks all assigned rooms dirty. It accepts direct-pay EP stays with tax-exclusive tariffs. Resolve any unassigned reservation advance or overpayment first. Package, tax-inclusive and company tariffs, separate sub-bills, and fiscal invoicing are pending.
+
+#### Split payments on one checkout bill
+
+For a payment across more than one method, omit the top-level payment mode fields and send up to 10 `payments` entries. Each entry accepts `amount`, `paymentMainModeId`, and optional `paymentSubModeId`. Use active mode IDs from the property's payment masters. Each amount must be positive, have at most two decimal places, and contribute to a sum equal to `amountReceived`. A checkout for zero accepts an empty list. The original top-level mode fields are still accepted for single-payment requests.
+
+```json
+{
+  "propertyCode": "ABCH1",
+  "checkInNo": "CI-000123",
+  "checkoutDate": "2026-12-01",
+  "checkoutTime": "11:00:00",
+  "isForeignOrInterstateClient": false,
+  "useNoonPolicy": false,
+  "requestId": "ab6e4bfa-cc00-4f02-8270-93f9a1cfed3a",
+  "amountReceived": 1850,
+  "payments": [
+    { "amount": 1000, "paymentMainModeId": 1 },
+    { "amount": 850, "paymentMainModeId": 2 }
+  ]
+}
+```
+
+Posting and both saved-bill reads return `payments` with the amount, mode ID and name, and optional submode ID and name for each payment. For a split, the top-level mode fields are null. A single payment, including an older checkout, appears in the list and keeps its top-level mode fields. A zero-balance checkout returns an empty list. Preserve the payment order, allocations, and request UUID on retry. HTTP 400 covers invalid entries, totals, or mode IDs. HTTP 409 covers a mismatch against the bill or a changed allocation under a committed request UUID. The PDF includes a payment breakdown for split settlements, and the Excel file includes a `Payments` sheet.
 
 HTTP 201 returns `checkoutId`, `checkInNo`, `requestId`, `checkoutAt` (hotel-local), `useNoonPolicy`, `roomCount`, `amountReceived`, payment mode IDs and labels, the saved `bill`, `postedAtUtc`, and `userCode` in `data`. Repeating the original body and UUID returns HTTP 200 with the same saved checkout. A different payload with the same UUID or a different UUID for the same posted stay returns HTTP 409. Other conflicts include mismatched amounts, unsupported rates, unresolved tax or advances, and inconsistent inventory. HTTP 400 covers invalid input, future checkout times, and invalid payment modes. HTTP 403 indicates missing permission. HTTP 404 indicates a missing active stay on POST or a missing posted record on GET. Use the GET route after checkout to retrieve the saved bill by check-in number.
 
-For history, send `fromDate` and `toDate` as `YYYY-MM-DD` with an inclusive range of up to 366 hotel-local checkout dates. `pageSize` defaults to 50 and accepts 1–100. HTTP 200 returns `data.items` in descending checkout ID order and `data.nextBeforeCheckoutId`. For the next page, send that ID as `beforeCheckoutId` with the same dates and property. A null cursor ends pagination. An empty result has `items: []`. Each row contains `checkoutId`, `checkInNo`, `checkoutAt`, `roomCount`, `grandTotal`, `advanceCredit`, `amountReceived`, and the saved payment mode and submode labels.
+For history, send `fromDate` and `toDate` as `YYYY-MM-DD` with an inclusive range of up to 366 hotel-local checkout dates. `pageSize` defaults to 50 and accepts 1–100. HTTP 200 returns `data.items` in descending checkout ID order and `data.nextBeforeCheckoutId`. For the next page, send that ID as `beforeCheckoutId` with the same dates and property. A null cursor ends pagination. An empty result has `items: []`. Each row contains `checkoutId`, `checkInNo`, `checkoutAt`, `roomCount`, `grandTotal`, `advanceCredit`, `amountReceived`, `payments`, and the legacy payment labels for single payments.
 
 For the downloadable statement, send the check-in number and property with a bearer token. HTTP 200 returns `application/pdf` with attachment filename `checkout-{checkoutId}.pdf`. Fetch it as a blob or byte stream. It shows the saved settlement, room lines, linked charges, and advances. The draft previews remain available through the Billing module. Fiscal invoicing is pending. Both routes require the Guest Check-Out permission and return HTTP 403 when the grant is missing. The PDF route returns HTTP 404 when the posted bill does not exist in the requested property and branch.
 
 `DownloadPostedBillExcel` uses the same query and permission. The attachment is `checkout-{checkoutId}.xlsx` with media type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. It includes settlement and room charges, plus sheets for check-in and housekeeping charges when present.
+
+### NightAudit
+
+| Method | Route | Request model or parameters |
+| --- | --- | --- |
+| `POST` | `/api/NightAudit/RunNightAudit` | RunNightAuditRequest |
+| `GET` | `/api/NightAudit/GetNightAuditStatus` | propertyCode and businessDate (query, required) |
+| `GET` | `/api/NightAudit/GetNightAuditReport` | propertyCode and businessDate (query, required) |
+| `GET` | `/api/NightAudit/GetNightAuditHistory` | propertyCode, fromDate, and toDate (query, required) |
+
+Apply [012-HMS-NightAudit.sql](../DataBase/012-HMS-NightAudit.sql) and grant the `NIGHT_AUDIT` operation permission. The JWT supplies the branch, user, and role. For POST, send `propertyCode` and `businessDate` in the JSON body. Use `YYYY-MM-DD` in the body and queries.
+
+The first room revenue close is for yesterday in Indian Standard Time. After the first close, each run closes the next consecutive completed date. The status returns `isClosed`, `nightAuditId`, `expectedBusinessDate`, `latestCompletedDate`, and `canRun` in `data`. `canRun` reflects the date sequence. The write checks stay eligibility and saved pricing before it commits.
+
+HTTP 201 saves one report per property, branch, and business date. Repeating that date returns HTTP 200 with the saved report. HTTP 409 covers an out-of-sequence date, overdue or unmatched rooms, or unsupported or invalid pricing. Correct the reported condition and retry the same date. HTTP 404 on the report route means the date has no successful close.
+
+Each report contains the close time in UTC, the operator, totals, and `roomNights`. It records the saved tax-exclusive rate less discount for supported direct-pay EP overnight stays and uses posted bill lines for completed stays. Complimentary rows have zero revenue. The report uses room-move history to attribute a room moved after midnight to its prior room. A row with `checkoutId` came from a saved bill. Night audit records room revenue before tax. Full settlement close, business-date controls for other transactions, and fiscal reports are pending.
+
+The history route accepts an inclusive `YYYY-MM-DD` range of up to 366 days. HTTP 200 returns closed dates in descending business-date order with the audit ID, close time, operator, room-night counts, tariff, discount, and revenue before tax. Empty ranges return `data: []`. Choose a closed date to fetch the detailed report or download it using the Reports module.
+
+### FinancialYear
+
+| Method | Route | Request model or parameters |
+| --- | --- | --- |
+| `GET` | `/api/FinancialYear/GetFinancialYearStatus` | propertyCode (query, required) |
+| `POST` | `/api/FinancialYear/Rollover` | RolloverFinancialYearRequest |
+
+Apply [013-HMS-FinancialYearRollover.sql](../DataBase/013-HMS-FinancialYearRollover.sql) and grant `FINANCIAL_YEAR_ROLLOVER`. The JWT supplies the branch, user, and role. A user-specific grant or denial takes precedence over the role. The upgrade requires at most one active financial year per property and branch.
+
+Read status first. HTTP 200 returns `activePeriod` with `finId`, `fromDate`, `toDate`, and `finCode`, along with `canRollover`, `earliestRolloverDate`, and `blockingReason`. The first eligible day is April 1 in hotel local time after the active March 31 end date. A preexisting year that overlaps the next period or uses its code requires reconciliation.
+
+To roll over, send `propertyCode`, `expectedFinId` from status, and a new UUID in `requestId`. HTTP 201 returns the `rolloverId`, `requestId`, `closedPeriod`, `newPeriod`, `rolledOverAtUtc`, and `userCode`. An identical retry returns HTTP 200. HTTP 409 covers a stale active period, mismatched reuse of a request ID, an unexpired or inconsistent current period, or a conflict with the next period. HTTP 404 means an active period is missing and HTTP 403 means the grant is missing.
+
+Rollover keeps the previous period and opens the next April-to-March period in a single transaction. The new year code prefixes new check-in, GRC, driver, and reservation numbers. Existing records and backup markers are retained. The Financial Master list returns the active row first, and the legacy Financial Master write routes reject editing or deleting years managed by this workflow. Backup execution, fiscal bill numbering, and full settlement close remain separate work.
 
 ### Dashboard
 
@@ -477,6 +603,7 @@ These routes require a bearer token. Use the report list to get each report's `r
 - Occupancy forecast uses report ID `occupancy-forecast`. Send inclusive `YYYY-MM-DD` dates starting today in Indian Standard Time, for up to 366 days. Each row contains `businessDate`, `roomCode`, `totalRooms`, `outOfServiceRooms`, `sellableRooms`, `occupiedRooms`, `reservedRooms`, `availableRooms`, `overbookedRooms`, and `projectedOccupancyPercent`. Active primary room inventory supplies capacity. Rooms currently blocked or under maintenance are out of service for the forecast. Demand includes active stays and confirmed unconverted reservations. The departure date releases capacity, with one day counted for a same-day booking or stay. Projected occupancy uses sellable rooms as the denominator and is null when sellable capacity is zero.
 - Advance collections uses report ID `advance-collections` and the dashboard JSON route `GetAdvanceCollectionsSummary`. Send inclusive `YYYY-MM-DD` dates for up to 366 days. The result contains `receiptCount`, `grossAdvanceCollected`, `refundCount`, `advanceRefunded`, and `netAdvanceCollected` for the range and for each date in `days`. Receipts use their recorded transaction date, and refunds use their posting date. Net collections can be negative on refund-only days. Advance transfers preserve the original receipt and leave collections unchanged. The report uses the [advance refund schema](../DataBase/006-HMS-AdvanceRefunds.sql).
 - Posted daily sales uses report ID `posted-daily-sales` with the same dates and permission as the dashboard JSON route `GetPostedSalesSummary`. The Excel workbook and PDF contain range totals and daily figures from the same saved checkout data.
+- Night audit room revenue uses report ID `night-audit` and the JSON route `GetNightAuditReport`. Send `propertyCode` and a closed `businessDate` to the Excel or PDF export route. Both downloads include the saved close summary and room-night lines. HTTP 403 indicates missing `NIGHT_AUDIT` permission and HTTP 404 indicates the date has no successful close.
 - Scheduled arrivals and departures takes a `YYYY-MM-DD` business date and returns the same `businessDate`, `arrivals`, and `departures` payload as `GetScheduledRoomMovements`.
 - Guests in house returns one row per active occupied room stay in `data`, with `checkInNo`, `roomNo`, `guestCode`, `guestName`, `arrivalDate`, and `departureDate`. Older stays can have no matching guest name.
 - The reservation report returns one row per reservation detail in `data`, with `reservationNo`, `guestCode`, `roomCode`, `arrivalDate`, `departureDate`, `roomCount`, and `isCancelled`. Both `YYYY-MM-DD` dates are inclusive and filter on arrival. A reversed range returns HTTP 400.

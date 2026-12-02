@@ -304,6 +304,7 @@
           {
             "name": "advanceReceiptId",
             "in": "query",
+            "required": true,
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
@@ -2421,7 +2422,10 @@
           {
             "name": "propertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -2447,8 +2451,48 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "text/plain": {
                 "schema": {
@@ -2479,14 +2523,20 @@
           {
             "name": "propertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "checkInNo",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 100,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -2512,6 +2562,26 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -2532,8 +2602,176 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/CheckIn/CreateGroupCheckIn": {
+      "post": {
+        "tags": [
+          "CheckIn"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCheckInRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCheckInRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCheckInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupCheckInDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "text/plain": {
                 "schema": {
@@ -3744,14 +3982,20 @@
           {
             "name": "TableCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 50,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -3772,6 +4016,7 @@
           {
             "name": "FileId",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -3780,14 +4025,20 @@
           {
             "name": "TableCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 50,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -3808,15 +4059,27 @@
           "content": {
             "multipart/form-data": {
               "schema": {
+                "required": [
+                  "File",
+                  "ReferenceCode",
+                  "ReferenceType",
+                  "TableCode"
+                ],
                 "type": "object",
                 "properties": {
                   "ReferenceCode": {
+                    "maxLength": 50,
+                    "minLength": 0,
                     "type": "string"
                   },
                   "ReferenceType": {
+                    "maxLength": 100,
+                    "minLength": 0,
                     "type": "string"
                   },
                   "FileCategory": {
+                    "maxLength": 50,
+                    "minLength": 0,
                     "type": "string"
                   },
                   "File": {
@@ -3824,6 +4087,8 @@
                     "format": "binary"
                   },
                   "TableCode": {
+                    "maxLength": 50,
+                    "minLength": 0,
                     "type": "string"
                   },
                   "UserCode": {
@@ -3889,6 +4154,7 @@
           {
             "name": "FileId",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -3897,14 +4163,20 @@
           {
             "name": "TableCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 50,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -3912,6 +4184,315 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/FinancialYear/GetFinancialYearStatus": {
+      "get": {
+        "tags": [
+          "FinancialYear"
+        ],
+        "parameters": [
+          {
+            "name": "propertyCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 5,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearStatusDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearStatusDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearStatusDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/FinancialYear/Rollover": {
+      "post": {
+        "tags": [
+          "FinancialYear"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloverFinancialYearRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloverFinancialYearRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloverFinancialYearRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearRolloverDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -3925,14 +4506,19 @@
           {
             "name": "GSTIn",
             "in": "query",
+            "required": true,
             "schema": {
+              "pattern": "^[A-Za-z0-9]{15}$",
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -4985,6 +5571,7 @@
             "in": "path",
             "required": true,
             "schema": {
+              "pattern": "^[A-Za-z]{2}$",
               "type": "string"
             }
           }
@@ -5005,7 +5592,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5088,7 +5678,10 @@
           {
             "name": "FloorId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5103,7 +5696,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5124,7 +5720,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5176,7 +5775,10 @@
           {
             "name": "FinId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5184,7 +5786,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5205,7 +5810,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5288,7 +5896,10 @@
           {
             "name": "RoomId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5303,7 +5914,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5324,7 +5938,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5407,7 +6024,10 @@
           {
             "name": "PlanId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5422,7 +6042,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5443,7 +6066,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5544,7 +6170,10 @@
           {
             "name": "RoomDetailId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5573,7 +6202,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5594,7 +6226,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5677,7 +6312,10 @@
           {
             "name": "PurposeId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5692,7 +6330,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5713,7 +6354,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5734,7 +6378,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5786,7 +6433,10 @@
           {
             "name": "MainModeId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5794,7 +6444,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5815,7 +6468,10 @@
           {
             "name": "SubModeId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5823,7 +6479,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5844,7 +6503,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5927,7 +6589,10 @@
           {
             "name": "IdentityproofId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -5942,7 +6607,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -5963,7 +6631,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6046,7 +6717,10 @@
           {
             "name": "TaxId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6061,7 +6735,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6082,7 +6759,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6165,7 +6845,10 @@
           {
             "name": "TaxDescriptionId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6180,7 +6863,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6201,7 +6887,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6284,7 +6973,10 @@
           {
             "name": "CompanyId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6299,7 +6991,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6320,7 +7015,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6421,7 +7119,10 @@
           {
             "name": "CompanyTraiffId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6443,7 +7144,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6464,7 +7168,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6547,7 +7254,10 @@
           {
             "name": "RevenueId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6562,7 +7272,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6583,7 +7296,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6666,7 +7382,10 @@
           {
             "name": "StewardId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6681,7 +7400,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6702,7 +7424,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6785,7 +7510,10 @@
           {
             "name": "ItemId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6800,7 +7528,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6821,7 +7552,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6904,7 +7638,10 @@
           {
             "name": "SegmentId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -6919,7 +7656,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -6940,7 +7680,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7023,7 +7766,10 @@
           {
             "name": "SubSegmentId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7038,7 +7784,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7059,7 +7808,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7142,7 +7894,10 @@
           {
             "name": "GuestId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7157,7 +7912,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7178,7 +7936,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7261,7 +8022,10 @@
           {
             "name": "FormCId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7276,7 +8040,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7297,7 +8064,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7380,7 +8150,10 @@
           {
             "name": "LedgerId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7395,7 +8168,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7416,7 +8192,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7499,7 +8278,10 @@
           {
             "name": "TaxRulesId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7514,7 +8296,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7535,7 +8320,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7618,7 +8406,10 @@
           {
             "name": "DriverId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7633,7 +8424,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7654,7 +8448,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7737,7 +8534,10 @@
           {
             "name": "BookingSourceId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7752,7 +8552,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7773,7 +8576,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7856,7 +8662,10 @@
           {
             "name": "InstructionDepartmentId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7871,7 +8680,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7892,7 +8704,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -7975,7 +8790,10 @@
           {
             "name": "SalesExecutiveId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -7990,7 +8808,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -8011,7 +8832,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -8094,7 +8918,10 @@
           {
             "name": "ReservationPayModeId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -8109,7 +8936,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -8130,28 +8960,40 @@
           {
             "name": "TableName",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 128,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "CodeColumn",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 128,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "Prefix",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 30,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -8159,6 +9001,513 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/NightAudit/RunNightAudit": {
+      "post": {
+        "tags": [
+          "NightAudit"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunNightAuditRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunNightAuditRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunNightAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/NightAudit/GetNightAuditStatus": {
+      "get": {
+        "tags": [
+          "NightAudit"
+        ],
+        "parameters": [
+          {
+            "name": "propertyCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 5,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditStatusDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditStatusDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditStatusDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/NightAudit/GetNightAuditReport": {
+      "get": {
+        "tags": [
+          "NightAudit"
+        ],
+        "parameters": [
+          {
+            "name": "propertyCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 5,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditReportDtoApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/NightAudit/GetNightAuditHistory": {
+      "get": {
+        "tags": [
+          "NightAudit"
+        ],
+        "parameters": [
+          {
+            "name": "propertyCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 5,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "toDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditHistoryRowDtoIReadOnlyListApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditHistoryRowDtoIReadOnlyListApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NightAuditHistoryRowDtoIReadOnlyListApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectApiResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -8172,7 +9521,10 @@
           {
             "name": "branchcode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9133,7 +10485,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9174,7 +10529,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9195,7 +10553,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9216,7 +10577,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9237,7 +10601,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9258,7 +10625,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9279,7 +10649,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9300,7 +10673,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9597,14 +10973,20 @@
           {
             "name": "SearchingName",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 200,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9625,21 +11007,30 @@
           {
             "name": "GuestCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 50,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "ReservationNo",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 50,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9768,6 +11159,7 @@
           {
             "name": "Username",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -9775,6 +11167,7 @@
           {
             "name": "Password",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -9827,7 +11220,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9910,7 +11306,10 @@
           {
             "name": "UserCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -9918,7 +11317,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           }
@@ -9939,7 +11341,10 @@
           {
             "name": "UserCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -9947,13 +11352,17 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           },
           {
             "name": "NewUserPassword",
             "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -10066,7 +11475,10 @@
           {
             "name": "MainMenuId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -10088,7 +11500,10 @@
           {
             "name": "SubMenuId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -10110,7 +11525,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           },
@@ -10242,7 +11660,10 @@
           {
             "name": "AccessRightId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -10264,7 +11685,10 @@
           {
             "name": "OperationRightId",
             "in": "query",
+            "required": true,
             "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
               "type": "integer",
               "format": "int32"
             }
@@ -10286,7 +11710,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           },
@@ -10363,7 +11790,10 @@
           {
             "name": "PropertyCode",
             "in": "query",
+            "required": true,
             "schema": {
+              "maxLength": 5,
+              "minLength": 0,
               "type": "string"
             }
           },
@@ -11083,10 +12513,14 @@
         "type": "object",
         "properties": {
           "arrivalCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "arrivalCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -11103,10 +12537,14 @@
             "format": "date-span"
           },
           "noofStay": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
           "visitPurpose": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -11376,6 +12814,9 @@
         "additionalProperties": false
       },
       "BookingSourceMasterModel": {
+        "required": [
+          "bookingSourceName"
+        ],
         "type": "object",
         "properties": {
           "bookingSourceId": {
@@ -11383,12 +12824,15 @@
             "format": "int32"
           },
           "bookingSourceCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "bookingSourceName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "isBookingSourceActive": {
             "type": "boolean"
@@ -11815,6 +13259,35 @@
         },
         "additionalProperties": false
       },
+      "CheckoutPaymentRequest": {
+        "required": [
+          "amount",
+          "paymentMainModeId"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "maximum": 99999999999999999,
+            "minimum": 0.01,
+            "type": "number",
+            "format": "double"
+          },
+          "paymentMainModeId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentSubModeId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CheckoutPreviewRequest": {
         "required": [
           "checkInNo",
@@ -11868,6 +13341,9 @@
         "additionalProperties": false
       },
       "CompanyMasterModel": {
+        "required": [
+          "companyName"
+        ],
         "type": "object",
         "properties": {
           "companyId": {
@@ -11875,26 +13351,37 @@
             "format": "int32"
           },
           "companyCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "companyType": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyContactPerson": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyMobileNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyEmail": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -11903,18 +13390,26 @@
             "nullable": true
           },
           "companyCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyNation": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyPincode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -11922,14 +13417,20 @@
             "type": "boolean"
           },
           "companyGSTNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyGSTType": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyGSTStateCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -11957,6 +13458,10 @@
         "additionalProperties": false
       },
       "CompanyTraiffRequestModel": {
+        "required": [
+          "companyCode",
+          "roomCode"
+        ],
         "type": "object",
         "properties": {
           "companyTraiffId": {
@@ -11964,34 +13469,48 @@
             "format": "int32"
           },
           "companyCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "roomCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "traiffCategory": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "roomPlanType": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "planId": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "planName": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "defaultTraiff": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "pax": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -12003,10 +13522,14 @@
             "nullable": true
           },
           "extraAdult": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "extraChild": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
@@ -12115,10 +13638,14 @@
         "type": "object",
         "properties": {
           "mobileNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "email": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           }
@@ -12203,18 +13730,26 @@
             "format": "int32"
           },
           "driverCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "driverName": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "driverMobileNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "driverVechileNo": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -12291,10 +13826,14 @@
             "type": "boolean"
           },
           "backUpTook": {
+            "maxLength": 10,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "finalClose": {
+            "maxLength": 10,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -12321,16 +13860,125 @@
         },
         "additionalProperties": false
       },
-      "FloorMasterRequestModel": {
+      "FinancialYearPeriodDto": {
         "type": "object",
         "properties": {
-          "floorCode": {
+          "finId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "toDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "finCode": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinancialYearRolloverDto": {
+        "type": "object",
+        "properties": {
+          "rolloverId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closedPeriod": {
+            "$ref": "#/components/schemas/FinancialYearPeriodDto"
+          },
+          "newPeriod": {
+            "$ref": "#/components/schemas/FinancialYearPeriodDto"
+          },
+          "rolledOverAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userCode": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinancialYearRolloverDtoApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
             "type": "string",
             "nullable": true
           },
-          "floorName": {
+          "data": {
+            "$ref": "#/components/schemas/FinancialYearRolloverDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinancialYearStatusDto": {
+        "type": "object",
+        "properties": {
+          "activePeriod": {
+            "$ref": "#/components/schemas/FinancialYearPeriodDto"
+          },
+          "canRollover": {
+            "type": "boolean"
+          },
+          "earliestRolloverDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "blockingReason": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FinancialYearStatusDtoApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/FinancialYearStatusDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FloorMasterRequestModel": {
+        "required": [
+          "floorCode",
+          "floorName"
+        ],
+        "type": "object",
+        "properties": {
+          "floorCode": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
+          },
+          "floorName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "floorDescription": {
             "type": "string",
@@ -12340,6 +13988,8 @@
             "type": "boolean"
           },
           "maxRoom": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -12450,18 +14100,26 @@
             "format": "int32"
           },
           "formCCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "companyCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "checkinNo": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -12500,6 +14158,103 @@
           },
           "branchCode": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GroupCheckInDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupCheckInStayDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GroupCheckInDtoApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/GroupCheckInDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GroupCheckInRequest": {
+        "required": [
+          "branchCode",
+          "propertyCode",
+          "stays"
+        ],
+        "type": "object",
+        "properties": {
+          "propertyCode": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
+          },
+          "branchCode": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupCode": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "stays": {
+            "maxItems": 20,
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckInRequestModel"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "GroupCheckInStayDto": {
+        "type": "object",
+        "properties": {
+          "checkInNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "grcNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "roomNumbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           }
         },
@@ -12605,6 +14360,9 @@
         "additionalProperties": false
       },
       "GuestMasterModel": {
+        "required": [
+          "guestName"
+        ],
         "type": "object",
         "properties": {
           "guestId": {
@@ -12612,18 +14370,25 @@
             "format": "int32"
           },
           "guestCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestTitle": {
+            "maxLength": 20,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "guestGender": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -12640,42 +14405,62 @@
             "nullable": true
           },
           "guestCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestNation": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestPinCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestMobileNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestEmail": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "identityproofCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "identityproofName": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestVehicleType": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "guestVehicleNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13015,6 +14800,9 @@
         "additionalProperties": false
       },
       "IdentityproofMasterModel": {
+        "required": [
+          "identityproofName"
+        ],
         "type": "object",
         "properties": {
           "identityproofId": {
@@ -13022,12 +14810,15 @@
             "format": "int32"
           },
           "identityproofCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "identityproofName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "isIdentityproofActive": {
             "type": "boolean"
@@ -13109,18 +14900,26 @@
             "nullable": true
           },
           "indiaCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "indiaState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "indiaPinCode": {
+            "maxLength": 20,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "indiaCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           }
@@ -13128,15 +14927,20 @@
         "additionalProperties": false
       },
       "InsertProductLicenceModel": {
+        "required": [
+          "branchCode",
+          "productKey",
+          "serialKey"
+        ],
         "type": "object",
         "properties": {
           "serialKey": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "productKey": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "trDate": {
             "type": "string",
@@ -13151,13 +14955,17 @@
             "nullable": true
           },
           "branchCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "InstructionDepartmentMasterModel": {
+        "required": [
+          "instructionDepartmentName"
+        ],
         "type": "object",
         "properties": {
           "instructionDepartmentId": {
@@ -13165,12 +14973,15 @@
             "format": "int32"
           },
           "instructionDepartmentCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "instructionDepartmentName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "isInstructionDepartmentActive": {
             "type": "boolean"
@@ -13212,6 +15023,9 @@
         "additionalProperties": false
       },
       "ItemMasterModel": {
+        "required": [
+          "itemName"
+        ],
         "type": "object",
         "properties": {
           "itemId": {
@@ -13219,22 +15033,31 @@
             "format": "int32"
           },
           "itemCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "itemName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "itemRate": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "revenueCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "revenueName": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13261,6 +15084,9 @@
         "additionalProperties": false
       },
       "LedgerMasterModel": {
+        "required": [
+          "ledgerName"
+        ],
         "type": "object",
         "properties": {
           "ledgerId": {
@@ -13268,12 +15094,15 @@
             "format": "int32"
           },
           "ledgerCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "ledgerName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "ledgerOpeningBalance": {
             "type": "number",
@@ -13302,25 +15131,35 @@
         "additionalProperties": false
       },
       "LoginBranchRequest": {
+        "required": [
+          "branchCode",
+          "password",
+          "username"
+        ],
         "type": "object",
         "properties": {
           "username": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "password": {
-            "type": "string",
-            "nullable": true
+            "minLength": 1,
+            "type": "string"
           },
           "branchCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
           },
           "propertyCode": {
+            "maxLength": 5,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "roleId": {
+            "maximum": 2147483647,
+            "minimum": 1,
             "type": "integer",
             "format": "int32"
           }
@@ -13541,20 +15380,235 @@
         "type": "object",
         "properties": {
           "nextDestinationPlace": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "nextDestinationCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "nextDestinationState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "nextDestinationCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditHistoryRowDto": {
+        "type": "object",
+        "properties": {
+          "nightAuditId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomNightCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "complimentaryNightCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariffTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "discountTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "roomRevenue": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditHistoryRowDtoIReadOnlyListApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NightAuditHistoryRowDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditReportDto": {
+        "type": "object",
+        "properties": {
+          "nightAuditId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomNightCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "complimentaryNightCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariffTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "discountTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "roomRevenue": {
+            "type": "number",
+            "format": "double"
+          },
+          "roomNights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NightAuditRoomNightDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditReportDtoApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/NightAuditReportDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditRoomNightDto": {
+        "type": "object",
+        "properties": {
+          "checkInNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "roomNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "tariff": {
+            "type": "number",
+            "format": "double"
+          },
+          "discountAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "isComplimentary": {
+            "type": "boolean"
+          },
+          "checkoutId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "roomRevenue": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditStatusDto": {
+        "type": "object",
+        "properties": {
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "isClosed": {
+            "type": "boolean"
+          },
+          "nightAuditId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "expectedBusinessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "latestCompletedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "canRun": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NightAuditStatusDtoApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/NightAuditStatusDto"
           }
         },
         "additionalProperties": false
@@ -13702,14 +15756,20 @@
         "type": "object",
         "properties": {
           "passportNo": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "passportIssueCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "passportIssueCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13728,10 +15788,14 @@
         "type": "object",
         "properties": {
           "paxNo": {
+            "maximum": 2147483647,
+            "minimum": 1,
             "type": "integer",
             "format": "int32"
           },
           "rate": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           }
@@ -13785,10 +15849,14 @@
         "type": "object",
         "properties": {
           "mainModeId": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
           "mainModeType": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13796,10 +15864,14 @@
             "type": "boolean"
           },
           "subModeId": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
           "subModeType": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13836,18 +15908,26 @@
             "nullable": true
           },
           "permanentCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "permanentState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "permanentPinCode": {
+            "maxLength": 20,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "permanentCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           }
@@ -13855,6 +15935,9 @@
         "additionalProperties": false
       },
       "PlanMasterModel": {
+        "required": [
+          "planName"
+        ],
         "type": "object",
         "properties": {
           "planId": {
@@ -13862,14 +15945,19 @@
             "format": "int32"
           },
           "planCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "planName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "planDescription": {
+            "maxLength": 500,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13880,10 +15968,14 @@
             "type": "boolean"
           },
           "foodRate": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "taxCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -13910,6 +16002,8 @@
         "type": "object",
         "properties": {
           "planId": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -13986,6 +16080,14 @@
             "minimum": 1,
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "payments": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutPaymentRequest"
+            },
             "nullable": true
           }
         },
@@ -14079,6 +16181,13 @@
           "userCode": {
             "type": "integer",
             "format": "int32"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostedCheckoutPaymentDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -14133,6 +16242,33 @@
         },
         "additionalProperties": false
       },
+      "PostedCheckoutPaymentDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paymentMainModeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentMainMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentSubModeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "paymentSubMode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PostedCheckoutSummaryDto": {
         "type": "object",
         "properties": {
@@ -14170,6 +16306,13 @@
           },
           "paymentSubMode": {
             "type": "string",
+            "nullable": true
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostedCheckoutPaymentDto"
+            },
             "nullable": true
           }
         },
@@ -14328,6 +16471,9 @@
         "additionalProperties": { }
       },
       "PurposeMasterModel": {
+        "required": [
+          "purposeName"
+        ],
         "type": "object",
         "properties": {
           "purposeId": {
@@ -14335,12 +16481,15 @@
             "format": "int32"
           },
           "purposeCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "purposeName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "isPurposeActive": {
             "type": "boolean"
@@ -14886,6 +17035,9 @@
         "additionalProperties": false
       },
       "ReservationPayModeMasterModel": {
+        "required": [
+          "reservationPayModeName"
+        ],
         "type": "object",
         "properties": {
           "reservationPayModeId": {
@@ -14893,12 +17045,15 @@
             "format": "int32"
           },
           "reservationPayModeCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "reservationPayModeName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "isReservationPayModeActive": {
             "type": "boolean"
@@ -15225,6 +17380,9 @@
         "additionalProperties": false
       },
       "RevenueMasterModel": {
+        "required": [
+          "revenueName"
+        ],
         "type": "object",
         "properties": {
           "revenueId": {
@@ -15232,21 +17390,28 @@
             "format": "int32"
           },
           "revenueCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "revenueName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "isRevenueActive": {
             "type": "boolean"
           },
           "taxCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "sacCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -15289,6 +17454,32 @@
           "accessType": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RolloverFinancialYearRequest": {
+        "required": [
+          "expectedFinId",
+          "propertyCode",
+          "requestId"
+        ],
+        "type": "object",
+        "properties": {
+          "propertyCode": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
+          },
+          "expectedFinId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -15424,6 +17615,11 @@
         "additionalProperties": false
       },
       "RoomDetailMasterRequestModel": {
+        "required": [
+          "floorCode",
+          "roomCode",
+          "roomNo"
+        ],
         "type": "object",
         "properties": {
           "roomDetailId": {
@@ -15431,14 +17627,18 @@
             "format": "int32"
           },
           "roomNo": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "roomCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "roomDetailDescription": {
+            "maxLength": 500,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -15446,6 +17646,8 @@
             "type": "boolean"
           },
           "defaultPax": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -15453,21 +17655,28 @@
             "type": "string"
           },
           "floorCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "roomStatus": {
             "type": "string"
           },
           "currentCheckIn": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "groupCode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "checkInBillNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -15488,14 +17697,20 @@
             "nullable": true
           },
           "oldRoomNo": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "oldRoomCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "oldFloorCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           }
@@ -15628,21 +17843,31 @@
         "additionalProperties": false
       },
       "RoomTypeMasterRequestModel": {
+        "required": [
+          "roomCode",
+          "roomName"
+        ],
         "type": "object",
         "properties": {
           "roomCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "roomName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "roomDescription": {
+            "maxLength": 500,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "roomMode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -15650,22 +17875,32 @@
             "type": "boolean"
           },
           "totalRooms": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
           "roomPlanType": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "planId": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "planName": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "channelManagerCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -15686,10 +17921,14 @@
             "nullable": true
           },
           "defaultTraiff": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "pax": {
+            "maximum": 2147483647,
+            "minimum": 0,
             "type": "integer",
             "format": "int32"
           },
@@ -15701,10 +17940,14 @@
             "nullable": true
           },
           "extraAdult": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "extraChild": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
@@ -15717,7 +17960,29 @@
         },
         "additionalProperties": false
       },
+      "RunNightAuditRequest": {
+        "required": [
+          "businessDate",
+          "propertyCode"
+        ],
+        "type": "object",
+        "properties": {
+          "propertyCode": {
+            "maxLength": 5,
+            "minLength": 0,
+            "type": "string"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "SalesExecutiveMasterModel": {
+        "required": [
+          "salesExecutiveName"
+        ],
         "type": "object",
         "properties": {
           "salesExecutiveId": {
@@ -15725,12 +17990,15 @@
             "format": "int32"
           },
           "salesExecutiveCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "salesExecutiveName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
           },
           "isSalesExecutiveActive": {
             "type": "boolean"
@@ -15827,6 +18095,9 @@
         "additionalProperties": false
       },
       "SegmentMasterModel": {
+        "required": [
+          "segmentName"
+        ],
         "type": "object",
         "properties": {
           "segmentId": {
@@ -15834,12 +18105,15 @@
             "format": "int32"
           },
           "segmentCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "segmentName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "segmentDescription": {
             "type": "string",
@@ -16132,6 +18406,9 @@
         "additionalProperties": false
       },
       "StewardMasterModel": {
+        "required": [
+          "stewardName"
+        ],
         "type": "object",
         "properties": {
           "stewardId": {
@@ -16139,14 +18416,19 @@
             "format": "int32"
           },
           "stewardCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "stewardDOB": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -16155,26 +18437,38 @@
             "nullable": true
           },
           "stewardMobileNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardEmail": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardState": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardNation": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "stewardPincode": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -16218,6 +18512,10 @@
         "additionalProperties": false
       },
       "SubSegmentMasterModel": {
+        "required": [
+          "segmentCode",
+          "subSegmentName"
+        ],
         "type": "object",
         "properties": {
           "subSegmentId": {
@@ -16225,16 +18523,20 @@
             "format": "int32"
           },
           "subSegmentCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "subSegmentName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "segmentCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "isSubSegmentActive": {
             "type": "boolean"
@@ -16335,6 +18637,10 @@
         "additionalProperties": false
       },
       "TaxDescriptionMasterModel": {
+        "required": [
+          "taxCode",
+          "taxDescriptionName"
+        ],
         "type": "object",
         "properties": {
           "taxDescriptionId": {
@@ -16342,14 +18648,19 @@
             "format": "int32"
           },
           "taxDescriptionCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "taxDescriptionName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "taxPercentage": {
+            "maximum": 100,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
@@ -16357,14 +18668,19 @@
             "type": "boolean"
           },
           "taxCode": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string"
           },
           "fromAmount": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
           "toAmount": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
             "type": "number",
             "format": "double"
           },
@@ -16482,6 +18798,9 @@
         "additionalProperties": false
       },
       "TaxMasterModel": {
+        "required": [
+          "taxName"
+        ],
         "type": "object",
         "properties": {
           "taxId": {
@@ -16489,12 +18808,15 @@
             "format": "int32"
           },
           "taxCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "taxName": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
           },
           "isTaxActive": {
             "type": "boolean"
@@ -16526,26 +18848,38 @@
             "format": "int32"
           },
           "taxRuleCode": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "traiff": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "traiffOperation": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "type1": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "operation1": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "type2": {
+            "maxLength": 200,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -16880,14 +19214,20 @@
         "type": "object",
         "properties": {
           "visaNo": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "visaIssueCity": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
           "visaIssueCountry": {
+            "maxLength": 100,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           },
@@ -16900,6 +19240,8 @@
             "format": "date-time"
           },
           "visaType": {
+            "maxLength": 50,
+            "minLength": 0,
             "type": "string",
             "nullable": true
           }
